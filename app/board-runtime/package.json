@@ -7,7 +7,8 @@
     "test:api": "node tests/api-test.mjs",
     "test:roles": "node tests/role-browser-test.mjs",
     "db:reset": "node scripts/reset-test-db.mjs",
-    "admin:bootstrap": "node scripts/bootstrap-admin.mjs"
+    "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
+    "operator:provision": "node scripts/provision-operator.mjs"
   },
   "engines": { "node": ">=22.5" }
 }
