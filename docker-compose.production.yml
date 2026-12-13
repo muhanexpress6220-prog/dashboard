@@ -1,0 +1,14 @@
+services:
+  edurium-board:
+    build:
+      context: .
+      dockerfile: app/board-runtime/Dockerfile
+    container_name: edurium-board
+    restart: unless-stopped
+    environment:
+      BOARD_PUBLIC_ORIGIN: https://edurium.com
+      BOARD_DB_PATH: /srv/app/board-runtime/data/board.sqlite
+    ports:
+      - "127.0.0.1:4184:4184"
+    volumes:
+      - ./runtime-data:/srv/app/board-runtime/data

@@ -7,3 +7,6 @@ app/board-runtime/test-backups/
 .cache/
 .DS_Store
 Thumbs.db
+
+# Local deployment credentials
+.deploy/
