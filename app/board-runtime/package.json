@@ -8,7 +8,8 @@
     "test:roles": "node tests/role-browser-test.mjs",
     "db:reset": "node scripts/reset-test-db.mjs",
     "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
-    "operator:provision": "node scripts/provision-operator.mjs"
+    "operator:provision": "node scripts/provision-operator.mjs",
+    "operator:extend-sessions": "node scripts/extend-operator-sessions.mjs"
   },
   "engines": { "node": ">=22.5" }
 }
