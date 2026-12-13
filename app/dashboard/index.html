@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="사범대 교과교육 운영 현황 대시보드">
+  <link rel="icon" href="data:,">
+  <title>사범대 교과교육 운영 현황</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="dashboard" id="dashboard" aria-busy="true">
+    <header class="page-header">
+      <p class="eyebrow">2026 결과보고서 · 표 1~3</p>
+      <h1>사범대 교과교육 운영 현황</h1>
+      <p>학과·계열별 교과교육 운영을 비교하고, 공통 한계를 함께 논의하기 위한 읽기용 대시보드입니다.</p>
+    </header>
+
+    <p class="notice loading" id="load-status" role="status">데이터를 불러오는 중입니다…</p>
+
+    <section class="kpis" aria-label="핵심 숫자">
+      <article class="card kpi"><span>분석 대상 학과</span><strong id="kpi-depts">—</strong><small>표 1 교과교육 과목 배치</small></article>
+      <article class="card kpi"><span>수업 시연에 현장 연계가 있는 학과</span><strong><span id="kpi-field">—</span> <small>/ <span id="kpi-demo">—</span>개 학과</small></strong><small>표 2 수업 시연 운영</small></article>
+      <article class="card kpi"><span>평가 과목을 개설한 학과</span><strong><span id="kpi-eval">—</span> <small>/ <span id="kpi-depts-2">—</span>개 학과</small></strong><small>표 1의 4과목 중 평가</small></article>
+      <article class="card kpi"><span>공통 한계 쟁점</span><strong id="kpi-issues">—</strong><small>표 3의 4개 영역</small></article>
+    </section>
+
+    <div class="filters card" aria-label="대시보드 필터">
+      <label for="track-select">계열</label>
+      <select id="track-select"><option value="">전체 계열</option><option value="수학·과학">수학·과학(체육 포함)</option><option value="사회과학">사회과학</option><option value="교육·특수·유아·국어·영어">교육·특수·유아·국어·영어</option></select>
+    </div>
+
+    <section class="card" aria-labelledby="courses-heading">
+      <h2 id="courses-heading">1. 교과교육 과목은 언제 개설되나</h2>
+      <p class="muted">학과별 4개 공통 과목의 개설 학기를 비교합니다.</p>
+      <div class="filters"><label for="subject-select">과목</label><select id="subject-select"><option value="교과교육론">교과교육론</option><option value="논리및논술">논리및논술</option><option value="교재연구및지도법">교재연구및지도법</option><option value="평가">평가</option></select></div>
+      <div class="legend" id="track-legend"></div>
+      <div class="chart" id="course-chart" aria-live="polite"></div>
+      <h3>계열별 평균 개설 학기 <span class="muted">(1-1=1, 2-1=2 … 4-2=7)</span></h3>
+      <div class="table-wrap"><table><thead><tr><th>계열</th><th>교과교육론</th><th>논리및논술</th><th>교재연구및지도법</th><th>평가</th></tr></thead><tbody id="means-body"></tbody></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="demos-heading">
+      <h2 id="demos-heading">2. 수업 시연은 언제, 어떻게 이루어지나</h2>
+      <p class="muted">점은 시연이 있는 학기, 선은 첫 시연부터 마지막 시연까지입니다. 점을 누르거나 마우스를 올리면 시연 방식이 보입니다. 화학교육과는 표 2에 자료가 없습니다.</p>
+      <div class="chart" id="demo-chart" aria-live="polite"></div>
+      <div class="table-wrap"><table><thead><tr><th>학과</th><th>시연 학기</th><th>과목 수</th><th>시연 방식·피드백</th><th>현장 연계</th><th>그 밖의 특징</th></tr></thead><tbody id="demo-body"></tbody></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="issues-heading">
+      <h2 id="issues-heading">3. 함께 풀어야 할 공통 한계</h2>
+      <p class="muted">표 3 쟁점을 시간·사람·연결·외부 제도로 분류했습니다.</p>
+      <div class="chart issue-types" id="type-chart" aria-live="polite"></div>
+      <div class="issue-grid" id="issue-cards"></div>
+    </section>
+
+    <section class="card cta"><div><h2>문제 해결을 함께 논의하려면</h2><p class="muted">각 쟁점에 학과 상황과 해결 방안을 남기는 소통 보드로 이동하세요.</p></div><a href="/board/" aria-describedby="board-note">교과교육 공통 한계 소통 보드 열기 →</a></section>
+    <p class="muted" id="board-note">소통 보드는 후속 단계에서 구현됩니다.</p>
+  </main>
+  <script src="./vendor/d3.v7.9.0.min.js"></script>
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

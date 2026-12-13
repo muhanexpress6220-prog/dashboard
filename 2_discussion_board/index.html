@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교과교육 공통 한계 소통 보드</title>
+<meta name="claude:search" content="사범대학 학과 담당자들이 교과교육 운영의 공통 한계 쟁점마다 자기 학과 상황, 해결 제안, 질문을 남기고 진행 상태를 함께 바꾸는 소통 게시판입니다. 영역과 문제 유형으로 쟁점 카드를 거르고, 카드를 펼쳐 의견 스레드를 읽고 씁니다. 파란 제목 띠와 촘촘한 카드 격자로 된 업무용 보드이며, 이슈 트래커나 협업 게시판과 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 업무용, 정확하고 차분한 협업 도구
+   IDEA: 공학 데이터시트의 이슈 대장 — 번호 붙은 쟁점 카드와 상태 칸
+   PICTURE: 쟁점 카드 격자 자체(상태·의견 수가 보이는 작업판)
+   COLOUR/TYPE: 코발트 제목 띠, 흰 바탕, 검정 글자, 연한 파랑 구역 / Space Grotesk 숫자 + Noto Sans KR
+   LAYOUT: 좁은 제목 띠 → 요약 칸 → 필터 → 카드 격자, 카드를 펼치면 스레드 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#101114,#e8eaf2);--mute:light-dark(#5b6070,#9aa1b5);--line:light-dark(#d9deea,#262c40);--zone:light-dark(#eef2ff,#141a2e);--cob:#1240e0;--cobInk:light-dark(#1240e0,#7d98ff);--t-time:light-dark(#c2410c,#fb923c);--t-people:light-dark(#6d28d9,#a78bfa);--t-link:light-dark(#0f766e,#2dd4bf);--t-ext:light-dark(#525866,#9aa1b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:20px max(4vw,16px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input,textarea{border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cob);outline-offset:1px}
+.num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--cob);color:#fff;padding:22px max(4vw,16px) 20px}
+.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.88;max-width:70ch}
+.top a{color:#fff;font-weight:500}
+.me{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.me label{font-size:14px;opacity:.9}
+.me select{background:#fff;color:#101114;border:0}
+.me .who{font-size:14px;opacity:.9}
+</style>
+<header class="top">
+  <h1>교과교육 공통 한계 소통 보드</h1>
+  <p>학과마다 겪는 상황을 쟁점별로 남기고, 다른 학과의 해법을 참고해 함께 방안을 만듭니다. 보고서 내용은 <a id="reportLink" href="https://claude.ai/artifact/1H5k2gYh1k3UjDQ2n1FRbS">교과교육 운영 현황 대시보드</a>에서 볼 수 있습니다.</p>
+  <div class="me">
+    <label for="myDept">내 학과</label>
+    <select id="myDept" aria-label="내 학과">
+      <option value="">학과 선택</option>
+      <option>국어교육</option><option>영어교육</option><option>수학교육</option><option>일반사회교육</option><option>역사교육</option><option>지리교육</option><option>윤리교육</option><option>물리교육</option><option>화학교육</option><option>생물교육</option><option>지구과학교육</option><option>체육교육</option><option>유아교육</option><option>특수교육</option><option>교육학</option><option>사범대학 행정</option><option>기타</option>
+    </select>
+    <span class="who" id="who"></span>
+  </div>
+</header>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.sum div{background:var(--zone);padding:12px max(1.2vw,12px)}
+.sum b{display:block;font-size:28px;line-height:1.1}
+.sum span{font-size:13px;color:var(--mute)}
+</style>
+<section class="sum" id="summary" aria-label="진행 요약">
+  <div><b class="num" id="sTodo">–</b><span>논의 전</span></div>
+  <div><b class="num" id="sDoing">–</b><span>논의 중</span></div>
+  <div><b class="num" id="sProp">–</b><span>방안 제안</span></div>
+  <div><b class="num" id="sDone">–</b><span>해결</span></div>
+  <div><b class="num" id="sPosts">–</b><span>남긴 의견</span></div>
+  <div><b class="num" id="sDepts">–</b><span>참여 학과</span></div>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}
+.filters input{flex:1 1 200px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="band" id="filterBar" style="padding-bottom:0">
+  <div class="filters" id="areaChips" role="group" aria-label="영역">
+    <button class="chip" data-area="" aria-pressed="true">전체 영역</button>
+    <button class="chip" data-area="교육과정" aria-pressed="false">교육과정</button>
+    <button class="chip" data-area="교육실습" aria-pressed="false">교육실습</button>
+    <button class="chip" data-area="비교과" aria-pressed="false">비교과</button>
+    <button class="chip" data-area="운영 기반" aria-pressed="false">운영 기반</button>
+  </div>
+  <div class="filters" style="margin-top:8px">
+    <select id="fType" aria-label="문제 유형"><option value="">모든 유형</option><option>시간</option><option>사람</option><option>연결</option><option>외부 제도</option></select>
+    <select id="fStatus" aria-label="상태"><option value="">모든 상태</option><option>논의 전</option><option>논의 중</option><option>방안 제안</option><option>해결</option></select>
+    <input id="fText" type="search" placeholder="쟁점·의견 검색" aria-label="검색">
+  </div>
+  <div class="legend"><span><i style="background:var(--t-time)"></i>시간</span><span><i style="background:var(--t-people)"></i>사람</span><span><i style="background:var(--t-link)"></i>연결</span><span><i style="background:var(--t-ext)"></i>외부 제도</span></div>
+  <p class="note" id="notice">보드를 불러오는 중입니다…</p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.card{border:1px solid var(--line);border-left:5px solid var(--t-ext);border-radius:0 8px 8px 0;background:var(--bg)}
+.card[data-type=시간]{border-left-color:var(--t-time)}.card[data-type=사람]{border-left-color:var(--t-people)}.card[data-type=연결]{border-left-color:var(--t-link)}
+.card>button{all:unset;display:block;width:100%;padding:12px 14px;cursor:pointer;box-sizing:border-box}
+.card>button:focus-visible{outline:2px solid var(--cob)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute);margin-bottom:4px}
+.pill{border:1px solid var(--line);border-radius:10px;padding:0 8px;white-space:nowrap}
+.st{font-weight:500}.st[data-s="논의 중"]{color:var(--cobInk);border-color:var(--cobInk)}.st[data-s="방안 제안"]{color:var(--t-link);border-color:var(--t-link)}.st[data-s="해결"]{background:var(--t-link);color:var(--bg);border-color:var(--t-link)}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.card p.c{margin:0;font-size:14px;color:var(--mute)}
+.cnt{font-size:13px;color:var(--cobInk);margin-top:6px;font-weight:500}
+.detail{border-top:1px solid var(--line);padding:12px 14px;background:var(--zone)}
+.detail .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.post{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.post .h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.post .k{font-weight:700;color:var(--ink)}
+.post p{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .del{min-height:28px;padding:0 8px;font-size:12px;margin-left:auto;border-color:transparent;color:var(--mute)}
+.compose{display:grid;gap:8px;margin-top:6px}
+.compose textarea{min-height:84px;resize:vertical}
+.compose .r{display:flex;flex-wrap:wrap;gap:8px}
+.primary{background:var(--cob);color:#fff;border-color:var(--cob)}
+.err{color:light-dark(#b91c1c,#f87171);font-size:13px;min-height:1em}
+.empty{color:var(--mute);font-size:14px;margin:0 0 8px}
+</style>
+<main class="band" id="board">
+  <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+
+<style>
+.add{border:1px dashed var(--line);border-radius:8px;padding:14px;margin:0 max(4vw,16px) 32px}
+.add summary{cursor:pointer;font-weight:500;min-height:32px}
+.add form{display:grid;gap:10px;margin-top:10px;max-width:720px}
+.add .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.add label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+</style>
+<details class="add" id="addIssue">
+  <summary>새 쟁점 올리기</summary>
+  <form id="issueForm">
+    <div class="r">
+      <label>영역<select id="nArea"><option>교육과정</option><option>교육실습</option><option>비교과</option><option>운영 기반</option></select></label>
+      <label>문제 유형<select id="nType"><option>시간</option><option>사람</option><option>연결</option><option>외부 제도</option></select></label>
+    </div>
+    <label>쟁점 제목<input id="nTitle" maxlength="40" placeholder="예: 시연 영상 촬영 장비 부족"></label>
+    <label>내용<textarea id="nBody" maxlength="600" placeholder="어떤 상황인지, 어느 학과에서 겪는지 적어 주세요"></textarea></label>
+    <div class="err" id="nErr"></div>
+    <div><button type="submit" class="primary">쟁점 등록</button></div>
+  </form>
+</details>
+
+<script>
+{
+const STATUSES = ['논의 전','논의 중','방안 제안','해결'];
+const KINDS = ['학과 상황','해결 제안','질문'];
+const $ = (id) => document.getElementById(id);
+let db = null, user = null, myId = null, issues = [], posts = [], openId = null, names = {};
+const filter = { area: '', type: '', status: '', text: '' };
+
+try { const d = localStorage.getItem('sdBoardDept'); if (d) $('myDept').value = d; } catch (e) {}
+$('myDept').addEventListener('change', () => { try { localStorage.setItem('sdBoardDept', $('myDept').value); } catch (e) {} });
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fmt(ms) { const d = new Date(ms); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function newId() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24); }
+
+function summary() {
+  const c = (s) => issues.filter((i) => (i.status || '논의 전') === s).length;
+  $('sTodo').textContent = c('논의 전'); $('sDoing').textContent = c('논의 중');
+  $('sProp').textContent = c('방안 제안'); $('sDone').textContent = c('해결');
+  $('sPosts').textContent = posts.length;
+  $('sDepts').textContent = new Set(posts.map((p) => p.dept).filter(Boolean)).size;
+}
+
+function visible() {
+  const t = filter.text.trim().toLowerCase();
+  return issues.filter((i) => (!filter.area || i.area === filter.area) && (!filter.type || i.type === filter.type) && (!filter.status || (i.status || '논의 전') === filter.status)
+    && (!t || [i.issue, i.content].join(' ').toLowerCase().includes(t) || posts.some((p) => p.issueId === i.id && String(p.text).toLowerCase().includes(t))))
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt || 0) - (b.createdAt || 0));
+}
+
+async function resolveNames() {
+  if (!user) return;
+  const ids = [...new Set(posts.map((p) => p.author).filter(Boolean))].filter((id) => !(id in names));
+  if (!ids.length) return;
+  try { const ps = await user.profiles(ids); ids.forEach((id) => { names[id] = (ps && ps[id] && ps[id].name) || '참여자'; }); render(); } catch (e) {}
+}
+
+function detail(i) {
+  const box = el('div', 'detail');
+  const row = el('div', 'row');
+  row.append(el('span', null, '상태'));
+  const sel = el('select'); sel.setAttribute('aria-label', '쟁점 상태');
+  STATUSES.forEach((s) => sel.add(new Option(s, s)));
+  sel.value = i.status || '논의 전';
+  sel.disabled = !db;
+  sel.addEventListener('change', async () => {
+    try { await db.doc('issues/' + i.id).update({ status: sel.value, updatedAt: Date.now() }); }
+    catch (e) { sel.value = i.status || '논의 전'; box.querySelector('.err').textContent = '상태를 바꿀 권한이 없습니다. 보드 소유자에게 참여 권한을 요청하세요.'; }
+  });
+  row.append(sel);
+  box.append(row);
+  const list = posts.filter((p) => p.issueId === i.id).sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!list.length) box.append(el('p', 'empty', '아직 의견이 없습니다. 우리 학과의 상황이나 해결 아이디어를 처음으로 남겨 주세요.'));
+  list.forEach((p) => {
+    const card = el('div', 'post');
+    const h = el('div', 'h');
+    h.append(el('span', 'k', p.kind || '의견'), el('span', 'pill', p.dept || '학과 미선택'), el('span', null, names[p.author] || '참여자'), el('span', 'num', fmt(p.at)));
+    if (myId && p.author === myId) {
+      const del = el('button', 'del', '삭제');
+      del.addEventListener('click', async () => { try { await db.doc('posts/' + p.id).delete(); } catch (e) {} });
+      h.append(del);
+    }
+    card.append(h, el('p', null, p.text));
+    box.append(card);
+  });
+  const f = el('form', 'compose');
+  const r = el('div', 'r');
+  const kind = el('select'); kind.setAttribute('aria-label', '의견 종류'); KINDS.forEach((k) => kind.add(new Option(k, k)));
+  r.append(kind);
+  const ta = el('textarea'); ta.maxLength = 1000; ta.placeholder = '예: 우리 학과는 3-1 교육론에서 조별 시연 후 개별 시연으로 운영합니다.'; ta.setAttribute('aria-label', '의견 내용');
+  const err = el('div', 'err');
+  const btn = el('button', 'primary', '의견 남기기'); btn.type = 'submit';
+  f.append(r, ta, err, btn);
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!db) { err.textContent = '로그인한 참여자만 의견을 남길 수 있습니다.'; return; }
+    if (!$('myDept').value) { err.textContent = '위쪽에서 내 학과를 먼저 선택하세요.'; $('myDept').focus(); return; }
+    const text = ta.value.trim();
+    if (text.length < 2) { err.textContent = '내용을 입력하세요.'; ta.focus(); return; }
+    btn.disabled = true; err.textContent = '';
+    try {
+      await db.doc('posts/' + newId()).set({ issueId: i.id, kind: kind.value, dept: $('myDept').value, text, author: myId || '', at: Date.now() });
+      if ((i.status || '논의 전') === '논의 전') { try { await db.doc('issues/' + i.id).update({ status: '논의 중', updatedAt: Date.now() }); } catch (e) {} }
+      ta.value = ''; ta.blur(); render();
+    } catch (e) { err.textContent = '저장하지 못했습니다. 보드 소유자에게 참여(편집) 권한을 요청하세요.'; }
+    btn.disabled = false;
+  });
+  ta.addEventListener('input', () => { err.textContent = ''; });
+  box.append(f);
+  return box;
+}
+
+function render() {
+  summary();
+  const g = $('grid');
+  const focused = document.activeElement && g.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA' ? document.activeElement : null;
+  if (focused) return;
+  const list = visible();
+  g.replaceChildren();
+  if (!list.length) { g.append(el('p', 'empty', issues.length ? '조건에 맞는 쟁점이 없습니다.' : '등록된 쟁점이 없습니다. 아래에서 첫 쟁점을 올려 주세요.')); return; }
+  list.forEach((i) => {
+    const c = el('article', 'card'); c.dataset.type = i.type || '';
+    const b = el('button'); b.setAttribute('aria-expanded', String(openId === i.id));
+    const m = el('div', 'meta');
+    const st = el('span', 'pill st', i.status || '논의 전'); st.dataset.s = i.status || '논의 전';
+    m.append(el('span', 'pill', i.area || ''), el('span', 'pill', i.type || ''), st);
+    const n = posts.filter((p) => p.issueId === i.id);
+    const depts = new Set(n.map((p) => p.dept).filter(Boolean)).size;
+    b.append(m, el('h3', null, i.issue || '(제목 없음)'), el('p', 'c', i.content || ''), el('div', 'cnt', n.length ? '의견 ' + n.length + '개 · ' + depts + '개 학과 참여' : '의견 남기기 →'));
+    b.addEventListener('click', () => { openId = openId === i.id ? null : i.id; render(); });
+    c.append(b);
+    if (openId === i.id) c.append(detail(i));
+    g.append(c);
+  });
+}
+
+document.querySelectorAll('#areaChips .chip').forEach((ch) => ch.addEventListener('click', () => {
+  filter.area = ch.dataset.area;
+  document.querySelectorAll('#areaChips .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === ch)));
+  render();
+}));
+$('fType').addEventListener('change', (e) => { filter.type = e.target.value; render(); });
+$('fStatus').addEventListener('change', (e) => { filter.status = e.target.value; render(); });
+$('fText').addEventListener('input', (e) => { filter.text = e.target.value; render(); });
+
+$('issueForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const title = $('nTitle').value.trim(), body = $('nBody').value.trim();
+  if (!db) { $('nErr').textContent = '로그인한 참여자만 쟁점을 올릴 수 있습니다.'; return; }
+  if (!title) { $('nErr').textContent = '쟁점 제목을 입력하세요.'; $('nTitle').focus(); return; }
+  if (!body) { $('nErr').textContent = '내용을 입력하세요.'; $('nBody').focus(); return; }
+  try {
+    await db.doc('issues/' + newId()).set({ area: $('nArea').value, type: $('nType').value, issue: title, content: body + ($('myDept').value ? ' (' + $('myDept').value + ' 제안)' : ''), status: '논의 전', order: 1000, createdAt: Date.now(), createdBy: myId || '' });
+    $('nTitle').value = ''; $('nBody').value = ''; $('nErr').textContent = ''; $('addIssue').open = false;
+  } catch (e) { $('nErr').textContent = '저장하지 못했습니다. 보드 소유자에게 참여(편집) 권한을 요청하세요.'; }
+});
+['nTitle', 'nBody'].forEach((id) => $(id).addEventListener('input', () => { $('nErr').textContent = ''; }));
+
+(async () => {
+  const timer = setTimeout(() => { if (!issues.length) $('notice').textContent = '보드 내용을 아직 불러오지 못했습니다. 로그인 상태를 확인하고 잠시 후 새로고침하세요.'; }, 10000);
+  db = await window.claude?.use?.('db').catch(() => null) ?? null;
+  user = await window.claude?.use?.('user').catch(() => null) ?? null;
+  if (!db) { clearTimeout(timer); $('notice').textContent = 'claude.ai에 로그인해야 보드를 보고 의견을 남길 수 있습니다.'; render(); return; }
+  if (user) { try { myId = await user.id(); const me = await user.me(); $('who').textContent = me && me.name ? me.name + ' 님으로 참여 중' : ''; } catch (e) {} }
+  db.collection('issues').onSnapshot((snap) => {
+    clearTimeout(timer);
+    issues = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    $('notice').textContent = '카드를 눌러 학과 상황·해결 제안·질문을 남기세요. 의견을 남기면 상태가 ‘논의 중’으로 바뀝니다.';
+    render();
+  }, () => { clearTimeout(timer); $('notice').textContent = '쟁점을 불러오지 못했습니다. 새로고침해 주세요.'; });
+  db.collection('posts').onSnapshot((snap) => {
+    posts = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    render(); resolveNames();
+  }, () => {});
+})();
+}
+</script>
+</body>
+</html>

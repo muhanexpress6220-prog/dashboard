@@ -1,0 +1,8 @@
+{
+ "db": {},
+ "user": {
+  "scopes": [
+   "profile"
+  ]
+ }
+}

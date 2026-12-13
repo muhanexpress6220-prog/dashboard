@@ -1,0 +1,9 @@
+# Local runtime data and recovery artifacts
+app/board-runtime/data/*.sqlite
+app/board-runtime/data/*.sqlite-*
+app/board-runtime/test-backups/
+
+# Local caches and editor/OS files
+.cache/
+.DS_Store
+Thumbs.db

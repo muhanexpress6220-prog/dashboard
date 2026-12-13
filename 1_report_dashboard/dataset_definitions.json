@@ -1,0 +1,38 @@
+{
+ "dash/meta": {
+  "title": "사범대 교과교육 운영 현황 대시보드",
+  "lang": "ko"
+ },
+ "datasets/courses": {
+  "title": "학과별 교과교육 4과목 개설 학기",
+  "source": {
+   "kind": "file",
+   "name": "courses.csv",
+   "format": "csv"
+  },
+  "fixed": true
+ },
+ "datasets/demos": {
+  "title": "학과별 수업 시연 운영 특징",
+  "source": {
+   "kind": "file",
+   "name": "demos.csv",
+   "format": "csv"
+  },
+  "fixed": true
+ },
+ "datasets/issues": {
+  "title": "교과교육 운영의 공통 한계",
+  "source": {
+   "kind": "file",
+   "name": "issues.csv",
+   "format": "csv"
+  },
+  "fixed": true
+ },
+ "calcs(페이지 안에서 계산)": {
+  "kpi": "학과 수·현장 연계 학과 수·평가 개설 학과 수·쟁점 수",
+  "courseMeans": "계열×과목 평균 개설 학기(1-1=1 … 4-2=7, 소수 첫째 자리 반올림)",
+  "issueTypes": "문제 유형별 쟁점 수"
+ }
+}

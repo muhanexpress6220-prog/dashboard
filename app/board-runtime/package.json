@@ -1,0 +1,13 @@
+{
+  "name": "edurium-board-local-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test:api": "node tests/api-test.mjs",
+    "test:roles": "node tests/role-browser-test.mjs",
+    "db:reset": "node scripts/reset-test-db.mjs",
+    "admin:bootstrap": "node scripts/bootstrap-admin.mjs"
+  },
+  "engines": { "node": ">=22.5" }
+}

@@ -1,0 +1,1 @@
+{"name":"teacher-college-dashboard-local","private":true,"type":"module","scripts":{"serve":"node server.js","test:logic":"node dashboard/tests/logic-test.mjs","test:browser":"node dashboard/tests/browser-test.mjs"},"engines":{"node":">=20"}}
