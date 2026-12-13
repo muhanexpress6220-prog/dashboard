@@ -2,6 +2,9 @@
   "name": "edurium-board-local-runtime",
   "private": true,
   "type": "module",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
   "scripts": {
     "start": "node server.mjs",
     "test:api": "node tests/api-test.mjs",
@@ -12,5 +15,7 @@
     "professor:provision": "node scripts/provision-professor.mjs",
     "operator:extend-sessions": "node scripts/extend-operator-sessions.mjs"
   },
-  "engines": { "node": ">=22.5" }
+  "engines": {
+    "node": ">=22.5"
+  }
 }
