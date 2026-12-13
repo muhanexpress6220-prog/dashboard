@@ -9,7 +9,17 @@ candidate=$(mktemp)
 test -r "$site"
 test -r "$snippet"
 if grep -q 'location \^~ /dashboard/' "$site"; then
-  echo 'Dashboard and board Nginx routes are already present; nothing changed.'
+  if grep -q 'access_log /var/log/nginx/edurium-board-invite.access.log;' "$site"; then
+    cp -a "$site" "$backup"
+    sed 's#access_log /var/log/nginx/edurium-board-invite.access.log;#access_log off;#' "$site" > "$candidate"
+    install -m 644 "$candidate" "$site"
+    rm -f "$candidate"
+    nginx -t
+    systemctl reload nginx
+    echo "Disabled invitation access logging. Backup: $backup"
+  else
+    echo 'Dashboard and board Nginx routes are already present; nothing changed.'
+  fi
   exit 0
 fi
 
