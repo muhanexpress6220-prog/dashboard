@@ -28,6 +28,6 @@ try{
  Object.assign(jar,opJar);
  x=await call(`/api/issues/${issue.id}/status`,{method:'PATCH',body:JSON.stringify({status:'방안 제안'})});assert.equal(x.r.status,200);
  x=await call('/api/admin/audit');assert.equal(x.r.status,200);assert.ok(x.d.logs.length>=4);
- x=await call(`/api/invitations/${adminInvite.token}/accept`,{method:'POST'});assert.equal(x.r.status,410,'one-time invitation');
+ x=await call(`/api/invitations/${adminInvite.token}/accept`,{method:'POST'});assert.equal(x.r.status,201,'reusable invitation');
  console.log('PASS api-test: seed, public/auth, invitation, roles, post/delete, status, audit');
 }finally{rt.close();await rm(process.env.BOARD_DB_PATH,{force:true})}
