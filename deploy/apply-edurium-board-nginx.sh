@@ -19,6 +19,16 @@ if grep -q 'location \^~ /dashboard/' "$site"; then
     echo "Added public join route. Backup: $backup"
     exit 0
   fi
+  if ! grep -q 'location = /join-image.jpg' "$site"; then
+    cp -a "$site" "$backup"
+    sed '/location \^~ \/invite\//i location = /join-image.jpg {\n    proxy_pass http://127.0.0.1:4184;\n    proxy_http_version 1.1;\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n}\n' "$site" > "$candidate"
+    install -m 644 "$candidate" "$site"
+    rm -f "$candidate"
+    nginx -t
+    systemctl reload nginx
+    echo "Added public join image route. Backup: $backup"
+    exit 0
+  fi
   if grep -q 'access_log /var/log/nginx/edurium-board-invite.access.log;' "$site"; then
     cp -a "$site" "$backup"
     sed 's#access_log /var/log/nginx/edurium-board-invite.access.log;#access_log off;#' "$site" > "$candidate"
