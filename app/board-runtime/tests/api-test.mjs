@@ -12,7 +12,7 @@ const cookie=()=>Object.entries(jar).filter(([,v])=>v).map(([k,v])=>`${k}=${enco
 async function call(path,opts={}){const r=await fetch(base+path,{...opts,headers:{...(opts.body?{'Content-Type':'application/json'}:{}),...(cookie()?{Cookie:cookie()}:{}),...(opts.method&&opts.method!=='GET'?{Origin:base,'X-CSRF-Token':jar.board_csrf||''}:{}),...(opts.headers||{})}});setCookies(r);return {r,d:await r.json().catch(()=>null)}}
 try{
  let x=await call('/api/public/issues');assert.equal(x.r.status,200);assert.equal(x.d.issues.length,14,'seed count');
- x=await call('/api/issues/none/posts',{method:'POST',body:JSON.stringify({kind:'질문',body:'x'.repeat(2)})});assert.equal(x.r.status,401);
+ x=await call('/api/issues/none/posts',{method:'POST',body:JSON.stringify({body:'x'.repeat(2)})});assert.equal(x.r.status,401);
  const adminInvite=rt.bootstrapTestOperator();
  x=await call(`/invite/${adminInvite.token}`);assert.equal(x.r.status,200);
  x=await call(`/api/invitations/${adminInvite.token}/accept`,{method:'POST'});assert.equal(x.r.status,201);assert.ok(jar.board_session&&jar.board_csrf);
@@ -23,7 +23,7 @@ try{
  x=await call(`/invite/${professorInvite.token}`);assert.equal(x.r.status,200);
  x=await call(`/api/invitations/${professorInvite.token}/accept`,{method:'POST'});assert.equal(x.r.status,201);
  x=await call('/api/public/issues');const issue=x.d.issues[0];
- x=await call(`/api/issues/${issue.id}/posts`,{method:'POST',body:JSON.stringify({kind:'학과 상황',body:'가상 교수 A의 테스트 의견입니다.'})});assert.equal(x.r.status,201);const post=x.d.id;
+ x=await call(`/api/issues/${issue.id}/posts`,{method:'POST',body:JSON.stringify({body:'가상 교수 A의 테스트 의견입니다.'})});assert.equal(x.r.status,201);const post=x.d.id;
  x=await call(`/api/issues/${issue.id}/status`,{method:'PATCH',body:JSON.stringify({status:'해결'})});assert.equal(x.r.status,403);
  x=await call(`/api/posts/${post}`,{method:'DELETE'});assert.equal(x.r.status,204);
  Object.assign(jar,opJar);
