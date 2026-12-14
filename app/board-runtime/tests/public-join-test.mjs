@@ -11,6 +11,7 @@ const rt=createRuntime({port:4193,quiet:true});await rt.ready;rt.listen();await 
 const base='http://127.0.0.1:4193';
 try{
   const page=await fetch(`${base}/join`),html=await page.text();assert.equal(page.status,200);
+  assert.match(html,/src=\/join-image\.jpg/);const image=await fetch(`${base}/join-image.jpg`);assert.equal(image.status,200);assert.equal(image.headers.get('content-type'),'image/jpeg');
   const track=[...html.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]).find(Boolean);assert.ok(track);
   const joinCookie=(page.headers.getSetCookie?.()||[]).find(x=>x.startsWith('join_nonce='))?.split(';')[0];assert.ok(joinCookie);
   const joined=await fetch(`${base}/api/public/join`,{method:'POST',headers:{Origin:base,Cookie:joinCookie,'Content-Type':'application/json'},body:JSON.stringify({track})});assert.equal(joined.status,201);
