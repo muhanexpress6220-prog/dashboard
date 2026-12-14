@@ -17,6 +17,7 @@ try{
  x=await call(`/invite/${adminInvite.token}`);assert.equal(x.r.status,200);
  x=await call(`/api/invitations/${adminInvite.token}/accept`,{method:'POST'});assert.equal(x.r.status,201);assert.ok(jar.board_session&&jar.board_csrf);
  x=await call('/api/session');assert.equal(x.d.session.role,'operator');
+ x=await call('/api/issues',{method:'POST',body:JSON.stringify({area:'교육과정',title:'유형 없는 쟁점',content:'유형을 고르지 않아도 등록됩니다.'})});assert.equal(x.r.status,201);
  x=await call('/api/admin/invitations',{method:'POST',body:JSON.stringify({display_name:'가상 교수 A',department:'지구과학교육',role:'professor'})});assert.equal(x.r.status,201);const professorInvite=x.d;
  const opJar={...jar};jar.board_session='';jar.board_csrf='';
  x=await call(`/invite/${professorInvite.token}`);assert.equal(x.r.status,200);
